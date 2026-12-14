@@ -156,8 +156,11 @@ main{grid-auto-flow:dense}
     <h2>Timer</h2>
     <div id="timerWrap"><div class="big" id="timerTid">05:00</div></div>
     <div class="row">
+      <button data-min="1">1 min</button>
       <button data-min="5">5 min</button>
+      <button data-min="10">10 min</button>
       <button data-min="15">15 min</button>
+      <button data-min="20">20 min</button>
       <button data-min="30">30 min</button>
       <input type="number" id="timerEgen" min="1" max="999" placeholder="Egen tid (min)" aria-label="Egen tid i minuter">
       <button id="timerEgenSet">Ställ in</button>
@@ -291,12 +294,16 @@ let kvarSek=300, tickare=null;
 const visaTimer=()=>$("#timerTid").textContent=
   String(Math.floor(kvarSek/60)).padStart(2,"0")+":"+String(kvarSek%60).padStart(2,"0");
 function pling(){
+  /* Fanfar som spelas två gånger */
+  const fanfar=[523,659,784,1047].map((f,i)=>[i*.18,f,i===3?1:.4,'triangle',.25]);
+  const noter=[...fanfar,...fanfar.map(([t,f,d,typ,v])=>[t+1.6,f,d,typ,v])];
   try{const a=new (window.AudioContext||window.webkitAudioContext)();
-    const o=a.createOscillator(),g=a.createGain();
-    o.frequency.value=880;o.connect(g);g.connect(a.destination);
-    g.gain.setValueAtTime(.25,a.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001,a.currentTime+1.2);
-    o.start();o.stop(a.currentTime+1.2);}catch(e){}
+    noter.forEach(([t,f,d,typ,v])=>{
+      const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;
+      o.type=typ;o.frequency.value=f;o.connect(g);g.connect(a.destination);
+      g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);
+      o.start(s);o.stop(s+d);
+    });}catch(e){}
 }
 function stoppa(){clearInterval(tickare);tickare=null;$("#timerStart").textContent="Starta";}
 $("#timerStart").addEventListener("click",()=>{
