@@ -4,9 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Klassrumsskärm</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4f6fa; --panel:#ffffff; --ink:#15202b; --muted:#5d6b7a;
@@ -27,10 +24,10 @@
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Lexend",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;}
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);
   border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-header h1{font-size:2rem;margin:0 10px 0 0;font-weight:600;letter-spacing:.02em}
+header h1{font-size:1rem;margin:0 10px 0 0;font-weight:600;letter-spacing:.02em}
 button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);
   border-radius:10px;padding:8px 12px;cursor:pointer}
 button:hover{border-color:var(--accent)}
@@ -55,8 +52,6 @@ textarea{width:100%;min-height:120px;background:transparent;color:var(--ink);
   border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical}
 #planeringText{display:none}
 #planeringText.visa{display:block;margin-top:10px}
-#namnlista{display:none}
-#namnlista.visa{display:block;margin-top:10px}
 #draw{font-size:clamp(1.8rem,6vw,3rem);font-weight:700;text-align:center;min-height:1.2em}
 #lage{font-size:clamp(1.4rem,5vw,2.4rem);font-weight:700;text-align:center;min-height:1.3em}
 .lampor{display:flex;gap:16px;justify-content:center}
@@ -75,7 +70,7 @@ textarea{width:100%;min-height:120px;background:transparent;color:var(--ink);
 #planeringLista{margin:0 0 12px;padding-left:1.4em;font-size:1.15rem}
 #planeringLista li{cursor:pointer;padding:3px 0}
 #planeringLista li.klar{text-decoration:line-through;color:var(--muted)}
-#malText{font-size:clamp(0,7rem,4vw,1,5rem);font-weight:600;line-height:1.3;
+#malText{font-size:clamp(1.3rem,4vw,2rem);font-weight:600;line-height:1.3;
   border:1px dashed var(--line);border-radius:10px;padding:12px;min-height:2em;outline:none}
 #mobilSymbol{font-size:clamp(3rem,12vw,6rem);text-align:center;line-height:1.1}
 #mobilText{font-size:1.2rem;font-weight:600;color:var(--ink)}
@@ -93,11 +88,22 @@ body[data-larare="on"] #palett{display:none!important}
 body[data-larare="on"] header{opacity:.35;transition:opacity .15s}
 body[data-larare="on"] header:hover{opacity:1}
 body[data-larare="on"] header h1{display:none}
+:root[data-jul] .card{background:rgba(9,32,24,.74);backdrop-filter:blur(3px)}
+#timerEgen{width:9em;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}
+:root[data-jul] header{background:rgba(9,32,24,.88)}
+main{grid-auto-flow:dense}
+#presScen{aspect-ratio:16/9;background:#000;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+#presScen img{width:100%;height:100%;object-fit:contain;display:block}
+#presTom{color:#9aa8b8;text-align:center;padding:16px;line-height:1.5}
+#presRakn{margin:0;align-self:center;min-width:5em}
+@media(min-width:900px){#presentation{grid-column:span 2;grid-row:span 3}}
+@media(min-width:1500px){#presentation{grid-column:span 3}}
 </style>
 </head>
 <body>
 <header>
   <h1>Klassrumsskärm</h1>
+  <button class="chip" data-panel="presentation" aria-pressed="true">Presentation</button>
   <button class="chip" data-panel="klocka" aria-pressed="true">Klocka</button>
   <button class="chip" data-panel="timer" aria-pressed="true">Timer</button>
   <button class="chip" data-panel="slump" aria-pressed="true">Slumpa namn</button>
@@ -125,6 +131,21 @@ body[data-larare="on"] header h1{display:none}
 <div id="palett" hidden></div>
 
 <main>
+  <section class="card on" id="presentation">
+    <h2>Presentation</h2>
+    <div id="presScen"><div id="presTom">Välj bilderna från din PowerPoint så visas de här.<br>I PowerPoint: Arkiv → Exportera → Ändra filtyp → PNG (alla bilder).<br>Klicka sedan på ”Välj bilder” och markera alla filerna.</div></div>
+    <div class="row">
+      <button id="presForeg">◀ Föregående</button>
+      <span class="sub" id="presRakn">–</span>
+      <button id="presNasta">Nästa ▶</button>
+    </div>
+    <div class="row">
+      <button id="presVal">Välj bilder</button>
+      <button id="presRensa">Rensa</button>
+    </div>
+    <input type="file" id="presFil" accept="image/*" multiple hidden>
+  </section>
+
   <section class="card on" id="klocka">
     <h2>Klocka</h2>
     <div class="big" id="klockaTid">--:--</div>
@@ -140,6 +161,9 @@ body[data-larare="on"] header h1{display:none}
       <button data-min="10">10 min</button>
       <button data-min="15">15 min</button>
       <button data-min="20">20 min</button>
+      <button data-min="30">30 min</button>
+      <input type="number" id="timerEgen" min="1" max="999" placeholder="Egen tid (min)" aria-label="Egen tid i minuter">
+      <button id="timerEgenSet">Ställ in</button>
     </div>
     <div class="row">
       <button id="timerStart">Starta</button>
@@ -150,13 +174,14 @@ body[data-larare="on"] header h1{display:none}
   <section class="card on" id="slump">
     <h2>Slumpa namn</h2>
     <div id="draw">–</div>
-        <div class="row">
+    <div class="row">
       <button id="dra">Dra en elev</button>
       <button id="aterstall">Återställ listan</button>
+      <button id="namnLasIn">Läs in lista</button>
+      <input type="file" id="namnFil" accept=".txt,.csv,text/plain" hidden>
     </div>
     <div class="sub" id="kvar"></div>
     <textarea id="namnlista" placeholder="Ett namn per rad"></textarea>
-    <div class="row"><button id="namnRedigera">Redigera namnlista</button></div>
   </section>
 
   <section class="card on" id="arbete">
@@ -293,17 +318,24 @@ $$("#timer [data-min]").forEach(b=>b.addEventListener("click",()=>{
 }));
 visaTimer();
 
+/* Egen timertid */
+$("#timerEgen").value=las("timerEgen")||"";
+function egenTimer(){
+  const m=parseInt($("#timerEgen").value,10);
+  if(!(m>0))return;
+  spara("timerEgen",m);
+  stoppa();kvarSek=Math.min(m,999)*60;
+  $("#timerWrap").classList.remove("klar");visaTimer();
+}
+$("#timerEgenSet").addEventListener("click",egenTimer);
+$("#timerEgen").addEventListener("keydown",e=>{if(e.key==="Enter")egenTimer();});
+
 /* Slumpa namn */
 let kvarNamn=[];
 const namn=()=>$("#namnlista").value.split("\n").map(s=>s.trim()).filter(Boolean);
 const visaKvar=()=>$("#kvar").textContent=kvarNamn.length?kvarNamn.length+" kvar i omgången":"";
 $("#namnlista").value=las("namn")||"";
 $("#namnlista").addEventListener("input",()=>{spara("namn",$("#namnlista").value);kvarNamn=[];visaKvar();});
-  $("#namnRedigera").addEventListener("click",()=>{
-  const visas=$("#namnlista").classList.toggle("visa");
-  $("#namnRedigera").textContent=visas?"Klar":"Redigera namnlista";
-  if(visas)$("#namnlista").focus();
-});
 $("#dra").addEventListener("click",()=>{
   if(!kvarNamn.length)kvarNamn=namn();
   if(!kvarNamn.length){$("#draw").textContent="Lägg till namn först";return;}
@@ -311,6 +343,16 @@ $("#dra").addEventListener("click",()=>{
   $("#draw").textContent=kvarNamn.splice(i,1)[0]; visaKvar();
 });
 $("#aterstall").addEventListener("click",()=>{kvarNamn=namn();$("#draw").textContent="–";visaKvar();});
+
+/* Läs in namnlista från textfil */
+$("#namnLasIn").addEventListener("click",()=>$("#namnFil").click());
+$("#namnFil").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const t=await f.text();
+  $("#namnlista").value=t.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).join("\n");
+  $("#namnlista").dispatchEvent(new Event("input"));
+  e.target.value="";
+});
 
 /* Arbetsläge */
 $$("#arbete [data-lage]").forEach(b=>b.addEventListener("click",()=>$("#lage").textContent=b.dataset.lage));
@@ -407,7 +449,7 @@ $("#malText").addEventListener("input",()=>spara("mal",$("#malText").textContent
 let mobilPa=las("mobil")==="1";
 function visaMobil(){
   $("#mobilSymbol").textContent=mobilPa?"📱":"📵";
-  $("#mobilText").textContent=mobilPa?"Mobilen får användas i arbetet":"Mobilen ligger i fickan eller i lådan";
+  $("#mobilText").textContent=mobilPa?"Mobilen får användas i arbetet":"Vi använder inte mobiltelefon";
 }
 $("#mobilVaxla").addEventListener("click",()=>{mobilPa=!mobilPa;spara("mobil",mobilPa?"1":"0");visaMobil();});
 visaMobil();
@@ -469,6 +511,19 @@ function sparaOrdning(){spara("ordning",[...huvud.children].map(k=>k.id).join(",
 })();
 
 /* Bakgrunder */
+const svgUrl=s=>'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
+const flingaSvg=(x,y,s)=>`<g transform='translate(${x} ${y}) scale(${s})'><path d='M-9 0H9M-4.5-7.8L4.5 7.8M-4.5 7.8L4.5-7.8'/></g>`;
+const JUL_TRAD=svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='220' height='140' viewBox='0 0 220 140'><defs><g id='t'><rect x='54' y='118' width='12' height='22' fill='#6b4423'/><polygon points='60,65 14,125 106,125' fill='#1f7a45'/><polygon points='60,35 22,85 98,85' fill='#26874f'/><polygon points='60,10 30,50 90,50' fill='#2e9e62'/><polygon points='60,65 49,79 71,79' fill='#fff'/><polygon points='60,35 50,48 70,48' fill='#fff'/><polygon points='60,10 51,22 69,22' fill='#fff'/><circle cx='60' cy='9' r='4' fill='#ffd166'/><circle cx='50' cy='100' r='3.5' fill='#e63946'/><circle cx='72' cy='108' r='3.5' fill='#ffd166'/><circle cx='34' cy='116' r='3' fill='#ffd166'/><circle cx='82' cy='72' r='3' fill='#e63946'/><circle cx='42' cy='68' r='3' fill='#ffd166'/></g></defs><use href='#t'/><use href='#t' transform='translate(110 28) scale(.78)'/><path d='M0 132Q55 120 110 132Q165 144 220 132V140H0Z' fill='#fff'/></svg>`);
+const JUL_TOMTE=svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='164' height='150' viewBox='0 0 164 150'><ellipse cx='82' cy='92' rx='42' ry='32' fill='#f7cfae'/><path d='M38 98C30 146 134 146 126 98C118 118 100 122 82 122C64 122 46 118 38 98Z' fill='#fff'/><path d='M28 70C28 30 52 12 82 12C112 12 132 28 144 52L138 70Z' fill='#d62839'/><circle cx='146' cy='52' r='11' fill='#fff'/><rect x='22' y='62' width='120' height='20' rx='10' fill='#fff'/><circle cx='56' cy='102' r='6' fill='#f08a8a' opacity='.6'/><circle cx='108' cy='102' r='6' fill='#f08a8a' opacity='.6'/><circle cx='66' cy='92' r='3' fill='#222'/><circle cx='98' cy='92' r='3' fill='#222'/><path d='M58 86Q66 80 74 85M90 85Q98 80 106 86' stroke='#fff' stroke-width='4' stroke-linecap='round' fill='none'/><circle cx='82' cy='102' r='7' fill='#e8847c'/><path d='M82 108C70 104 52 108 52 118C60 122 74 118 82 114C90 118 104 122 112 118C112 108 94 104 82 108Z' fill='#fff'/></svg>`);
+const JUL_FLINGOR1=svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'><g stroke='#fff' stroke-width='1.8' stroke-linecap='round' fill='none' opacity='.95'>${flingaSvg(40,50,1)}${flingaSvg(200,120,1.3)}${flingaSvg(120,250,1)}${flingaSvg(280,260,.8)}</g><g fill='#fff' opacity='.9'><circle cx='90' cy='150' r='4'/><circle cx='250' cy='30' r='3.5'/><circle cx='20' cy='210' r='3'/><circle cx='170' cy='310' r='4.5'/><circle cx='300' cy='170' r='3'/></g></svg>`);
+const JUL_FLINGOR2=svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='210' height='210' viewBox='0 0 210 210'><g stroke='#fff' stroke-width='1.6' stroke-linecap='round' fill='none' opacity='.75'>${flingaSvg(100,140,.8)}</g><g fill='#fff' opacity='.7'><circle cx='30' cy='40' r='2.5'/><circle cx='120' cy='90' r='3'/><circle cx='180' cy='170' r='2.5'/><circle cx='60' cy='160' r='3'/><circle cx='150' cy='20' r='2.5'/></g></svg>`);
+const JUL_GRON=[
+  JUL_TRAD+" left bottom / 220px 140px repeat-x fixed",
+  JUL_TOMTE+" right 7% bottom 105px / 164px 150px no-repeat fixed",
+  JUL_FLINGOR1+" 0 0 / 320px 320px repeat fixed",
+  JUL_FLINGOR2+" 60px 40px / 210px 210px repeat fixed",
+  "linear-gradient(160deg,#0f3d2e,#081f18) fixed"
+].join(",");
 const bakgrunder=[
   {n:"Standard ljus",b:"",m:false},
   {n:"Mörk",b:"",m:true},
@@ -478,13 +533,15 @@ const bakgrunder=[
   {n:"Mynta",b:"linear-gradient(160deg,#d7f5e6,#bfe6f2)",m:false},
   {n:"Lavendel",b:"linear-gradient(160deg,#e4dcfb,#f6dcee)",m:false},
   {n:"Skiffer",b:"linear-gradient(160deg,#2b3340,#161b23)",m:true},
-  {n:"Sand",b:"#f0e6d4",m:false}
+  {n:"Sand",b:"#f0e6d4",m:false},
+  {n:"Jul – snöfall",b:JUL_GRON,sw:"linear-gradient(160deg,#0f3d2e,#081f18)",m:true,jul:true},
+  {n:"Jul – röd",b:"radial-gradient(circle,rgba(255,255,255,.7) 0 1.5px,transparent 2.5px) 0 0/110px 110px,linear-gradient(160deg,#8e1b24,#4a0d14)",m:true}
 ];
 const palett=$("#palett");
 bakgrunder.forEach((bg,i)=>{
   const b=document.createElement("button");
   b.title=bg.n; b.setAttribute("aria-label",bg.n);
-  b.style.background=bg.b||(bg.m?"#10151c":"#f4f6fa");
+  b.style.background=bg.sw||bg.b||(bg.m?"#10151c":"#f4f6fa");
   b.addEventListener("click",()=>{valjBakgrund(i);spara("bakgrund",i);});
   palett.appendChild(b);
 });
@@ -492,6 +549,7 @@ function valjBakgrund(i){
   const bg=bakgrunder[i]||bakgrunder[0];
   document.documentElement.dataset.theme=bg.m?"dark":"light";
   document.body.style.background=bg.b||"";
+  document.documentElement.toggleAttribute("data-jul",!!bg.jul);
   [...palett.children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
 }
 $("#bakgrund").addEventListener("click",()=>palett.hidden=!palett.hidden);
@@ -500,6 +558,38 @@ valjBakgrund(+(las("bakgrund")||0));
 /* Anteckningar */
 $("#anteckningText").value=las("anteckning")||"";
 $("#anteckningText").addEventListener("input",()=>spara("anteckning",$("#anteckningText").value));
+
+/* Presentation: bilder exporterade från PowerPoint */
+let bilder=[], bildNr=0;
+const presTomHtml=$('#presScen').innerHTML;
+function visaBild(){
+  const s=$('#presScen');
+  if(!bilder.length){s.innerHTML=presTomHtml;$('#presRakn').textContent='–';return;}
+  bildNr=Math.max(0,Math.min(bilder.length-1,bildNr));
+  let img=s.querySelector('img');
+  if(!img){s.innerHTML='';img=document.createElement('img');img.alt='';s.appendChild(img);}
+  img.src=bilder[bildNr];
+  $('#presRakn').textContent=(bildNr+1)+' / '+bilder.length;
+}
+const presGa=d=>{if(bilder.length){bildNr+=d;visaBild();}};
+$('#presNasta').addEventListener('click',()=>presGa(1));
+$('#presForeg').addEventListener('click',()=>presGa(-1));
+$('#presVal').addEventListener('click',()=>$('#presFil').click());
+$('#presScen').addEventListener('click',()=>bilder.length?presGa(1):$('#presFil').click());
+$('#presRensa').addEventListener('click',()=>{bilder=[];bildNr=0;visaBild();});
+$('#presFil').addEventListener('change',async e=>{
+  const filer=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,'sv',{numeric:true}));
+  const lasFil=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);fr.readAsDataURL(f);});
+  const ut=(await Promise.all(filer.map(lasFil))).filter(Boolean);
+  if(ut.length){bilder=ut;bildNr=0;visaBild();}
+  e.target.value='';
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('textarea,input,[contenteditable]'))return;
+  if(!$('#presentation').classList.contains('on'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown')presGa(1);
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')presGa(-1);
+});
 </script>
 </body>
 </html>
